@@ -1,13 +1,14 @@
 use std::collections::HashSet;
+use std::ops::Sub;
 
 pub fn part_1(input: &str) -> usize {
-    let trees: HashSet<(isize, isize)> = trees(input);
+    let trees: HashSet<Point> = trees(input);
 
     let mut squares = HashSet::new();
     trees.iter().enumerate().for_each(|(i, &a)| {
         trees.iter().skip(i + 1).for_each(|&b| {
-            if a.0 == b.0 || a.1 == b.1 {
-                if let Some(corners) = valid_corners(&trees, a, b) {
+            if a.x == b.x || a.y == b.y {
+                if let Some(corners) = valid_corners(&trees, &a, &b) {
                     squares.insert(corners);
                 }
             }
@@ -18,12 +19,12 @@ pub fn part_1(input: &str) -> usize {
 }
 
 pub fn part_2(input: &str) -> usize {
-    let trees: HashSet<(isize, isize)> = trees(input);
+    let trees: HashSet<Point> = trees(input);
 
     let mut squares = HashSet::new();
     trees.iter().enumerate().for_each(|(i, &a)| {
         trees.iter().skip(i + 1).for_each(|&b| {
-            if let Some(corners) = valid_corners(&trees, a, b) {
+            if let Some(corners) = valid_corners(&trees, &a, &b) {
                 squares.insert(corners);
             }
         });
@@ -32,31 +33,51 @@ pub fn part_2(input: &str) -> usize {
     squares.len()
 }
 
-fn trees(input: &str) -> HashSet<(isize, isize)> {
+fn trees(input: &str) -> HashSet<Point> {
     input
         .lines()
         .enumerate()
         .flat_map(|(y, line)| {
-            line.chars()
-                .enumerate()
-                .filter_map(move |(x, ch)| (ch == '#').then_some((x as isize, y as isize)))
+            line.chars().enumerate().filter_map(move |(x, ch)| {
+                (ch == '#').then_some(Point {
+                    x: x as isize,
+                    y: y as isize,
+                })
+            })
         })
         .collect()
 }
 
-fn valid_corners(
-    trees: &HashSet<(isize, isize)>,
-    a: (isize, isize),
-    b: (isize, isize),
-) -> Option<[(isize, isize); 4]> {
-    let dx = b.0 - a.0;
-    let dy = b.1 - a.1;
+#[derive(Clone, Copy, Eq, Hash, Ord, PartialEq, PartialOrd)]
+struct Point {
+    x: isize,
+    y: isize,
+}
 
-    let c = (a.0 + dy, a.1 - dx);
-    let d = (b.0 + dy, b.1 - dx);
+impl Sub for Point {
+    type Output = Point;
+
+    fn sub(self, rhs: Self) -> Self::Output {
+        Point {
+            x: self.x - rhs.x,
+            y: self.y - rhs.y,
+        }
+    }
+}
+
+fn valid_corners(trees: &HashSet<Point>, a: &Point, b: &Point) -> Option<[Point; 4]> {
+    let diff = *b - *a;
+    let c = Point {
+        x: a.x + diff.y,
+        y: a.y - diff.x,
+    };
+    let d = Point {
+        x: b.x + diff.y,
+        y: b.y - diff.x,
+    };
 
     if trees.contains(&c) && trees.contains(&d) {
-        let mut corners = [a, b, c, d];
+        let mut corners = [*a, *b, c, d];
         corners.sort_unstable();
         Some(corners)
     } else {
