@@ -1,43 +1,67 @@
 use std::collections::HashSet;
-use std::error::Error;
 
-pub fn part_1(input: &str) -> Result<u16, Box<dyn Error>> {
-    let trees: HashSet<(isize, isize)> = input
-        .lines()
-        .enumerate()
-        .flat_map(|(y, row)| {
-            row.chars()
-                .enumerate()
-                .filter_map(move |(x, c)| (c == '#').then_some((x as isize, y as isize)))
-        })
-        .collect();
+pub fn part_1(input: &str) -> usize {
+    let trees: HashSet<(isize, isize)> = trees(input);
 
     let mut squares = HashSet::new();
-    trees.iter().enumerate().for_each(|(i, &(x1, y1))| {
-        trees.iter().skip(i + 1).for_each(|&(x2, y2)| {
-            if x1 == x2 || y1 == y2 {
-                let dx = x2 - x1;
-                let dy = y2 - y1;
-
-                let c = x1.checked_add(dy).zip(y1.checked_sub(dx));
-                let d = x2.checked_add(dy).zip(y2.checked_sub(dx));
-
-                if let (Some(c), Some(d)) = (c, d) {
-                    if trees.contains(&c) && trees.contains(&d) {
-                        let mut corners = [(x1, y1), (x2, y2), c, d];
-                        corners.sort_unstable();
-                        squares.insert(corners);
-                    }
+    trees.iter().enumerate().for_each(|(i, &a)| {
+        trees.iter().skip(i + 1).for_each(|&b| {
+            if a.0 == b.0 || a.1 == b.1 {
+                if let Some(corners) = valid_corners(&trees, a, b) {
+                    squares.insert(corners);
                 }
             }
         });
     });
 
-    Ok(squares.len() as u16)
+    squares.len()
 }
 
-pub fn part_2(_input: &str) -> Result<u16, Box<dyn Error>> {
-    todo!()
+pub fn part_2(input: &str) -> usize {
+    let trees: HashSet<(isize, isize)> = trees(input);
+
+    let mut squares = HashSet::new();
+    trees.iter().enumerate().for_each(|(i, &a)| {
+        trees.iter().skip(i + 1).for_each(|&b| {
+            if let Some(corners) = valid_corners(&trees, a, b) {
+                squares.insert(corners);
+            }
+        });
+    });
+
+    squares.len()
+}
+
+fn trees(input: &str) -> HashSet<(isize, isize)> {
+    input
+        .lines()
+        .enumerate()
+        .flat_map(|(y, line)| {
+            line.chars()
+                .enumerate()
+                .filter_map(move |(x, ch)| (ch == '#').then_some((x as isize, y as isize)))
+        })
+        .collect()
+}
+
+fn valid_corners(
+    trees: &HashSet<(isize, isize)>,
+    a: (isize, isize),
+    b: (isize, isize),
+) -> Option<[(isize, isize); 4]> {
+    let dx = b.0 - a.0;
+    let dy = b.1 - a.1;
+
+    let c = (a.0 + dy, a.1 - dx);
+    let d = (b.0 + dy, b.1 - dx);
+
+    if trees.contains(&c) && trees.contains(&d) {
+        let mut corners = [a, b, c, d];
+        corners.sort_unstable();
+        Some(corners)
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -151,8 +175,7 @@ mod tests {
         ];
 
         for (input, expected) in cases {
-            let i = part_1(input).unwrap();
-            assert_eq!(i, expected, "{input}");
+            assert_eq!(part_1(input), expected, "{input}");
         }
     }
 
@@ -250,7 +273,7 @@ mod tests {
         ];
 
         for (input, expected) in cases {
-            assert_eq!(part_2(input).unwrap(), expected, "{input}");
+            assert_eq!(part_2(input), expected, "{input}");
         }
     }
 }
