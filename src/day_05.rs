@@ -1,6 +1,45 @@
 use regex::regex;
 use std::collections::HashSet;
 
+pub fn part_1(input: &str) -> usize {
+    let buttons: Vec<_> = input.split(" ").collect();
+    let mut numbers: HashSet<usize> = HashSet::new();
+
+    fn dfs(buttons: &[&str], numbers: &mut HashSet<usize>, value: usize, depth: usize) {
+        numbers.insert(value);
+        if depth == 3 {
+            return;
+        }
+
+        for &button in buttons {
+            dfs(buttons, numbers, update(value, button), depth + 1);
+        }
+    }
+
+    dfs(&buttons, &mut numbers, 0, 0);
+
+    numbers.iter().sum()
+}
+
+pub fn part_2(input: &str) -> usize {
+    let buttons: Vec<_> = input.split(" ").collect();
+    let mut numbers: HashSet<usize> = HashSet::new();
+
+    fn dfs(buttons: &[&str], numbers: &mut HashSet<usize>, value: usize, depth: usize) {
+        if value.to_string().len() > 4 || !numbers.insert(value) {
+            return;
+        }
+
+        for &button in buttons {
+            dfs(buttons, numbers, update(value, button), depth + 1);
+        }
+    }
+
+    dfs(&buttons, &mut numbers, 0, 0);
+
+    numbers.iter().sum()
+}
+
 fn update(number: usize, button: &str) -> usize {
     if let Some(a) = regex!("\\[(?<A>\\d)]")
         .captures(button)
@@ -43,45 +82,6 @@ fn update(number: usize, button: &str) -> usize {
     }
 
     panic!("No matcher found for {}", button)
-}
-
-pub fn part_1(input: &str) -> usize {
-    let buttons: Vec<_> = input.split(" ").collect();
-    let mut numbers: HashSet<usize> = HashSet::new();
-
-    fn dfs(buttons: &[&str], numbers: &mut HashSet<usize>, value: usize, depth: usize) {
-        numbers.insert(value);
-        if depth == 3 {
-            return;
-        }
-
-        for &button in buttons {
-            dfs(buttons, numbers, update(value, button), depth + 1);
-        }
-    }
-
-    dfs(&buttons, &mut numbers, 0, 0);
-
-    numbers.iter().sum()
-}
-
-pub fn part_2(input: &str) -> usize {
-    let buttons: Vec<_> = input.split(" ").collect();
-    let mut numbers: HashSet<usize> = HashSet::new();
-
-    fn dfs(buttons: &[&str], numbers: &mut HashSet<usize>, value: usize, depth: usize) {
-        if value.to_string().len() > 4 || !numbers.insert(value) {
-            return;
-        }
-
-        for &button in buttons {
-            dfs(buttons, numbers, update(value, button), depth + 1);
-        }
-    }
-
-    dfs(&buttons, &mut numbers, 0, 0);
-
-    numbers.iter().sum()
 }
 
 #[cfg(test)]
