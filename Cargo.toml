@@ -8,3 +8,4 @@ indoc = "2"
 
 [dependencies]
 regex = "1.13.2"
+strum = { version = "0.28.0", features = ["derive"] }
