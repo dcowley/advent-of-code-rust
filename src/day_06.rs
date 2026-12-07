@@ -1,34 +1,6 @@
+use crate::shared::point::Point;
 use std::collections::{HashMap, HashSet};
-use std::ops::{Mul, Sub};
 use strum::{EnumIter, IntoEnumIterator};
-
-#[derive(Clone, Copy, Eq, PartialEq)]
-pub struct Point {
-    pub x: i32,
-    pub y: i32,
-}
-
-impl Sub for Point {
-    type Output = Point;
-
-    fn sub(self, rhs: Self) -> Self::Output {
-        Point {
-            x: self.x - rhs.x,
-            y: self.y - rhs.y,
-        }
-    }
-}
-
-impl Mul<Point> for i32 {
-    type Output = Point;
-
-    fn mul(self, rhs: Point) -> Self::Output {
-        Point {
-            x: rhs.x * self,
-            y: rhs.y * self,
-        }
-    }
-}
 
 pub fn part_1(input: &str) -> i32 {
     let grid = solve(input);
@@ -78,8 +50,8 @@ pub fn part_2(_input: &str, anchors: HashMap<i32, Point>, target: i32) -> String
             continue;
         };
 
-        if scale > 0 && dw == scale * r {
-            let translation = *w1 - (scale * orientation.apply(*g1));
+        if scale > 0 && dw == r * scale {
+            let translation = *w1 - (orientation.apply(*g1) * scale);
 
             let transform = AffineTransform {
                 orientation,
@@ -233,12 +205,7 @@ struct AffineTransform {
 
 impl AffineTransform {
     fn apply(self, point: Point) -> Point {
-        let Point { x, y } = self.orientation.apply(point);
-
-        Point {
-            x: self.translation.x + self.scale * x,
-            y: self.translation.y + self.scale * y,
-        }
+        self.translation + self.orientation.apply(point) * self.scale
     }
 }
 

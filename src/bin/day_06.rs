@@ -1,4 +1,5 @@
-use aoc::day_06::{Point, part_1, part_2};
+use aoc::day_06::{part_1, part_2};
+use aoc::shared::point::Point;
 use std::collections::HashMap;
 use std::fs::read_to_string;
 

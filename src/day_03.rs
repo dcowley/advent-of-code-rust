@@ -1,5 +1,5 @@
+use crate::shared::point::Point;
 use std::collections::HashSet;
-use std::ops::Sub;
 
 pub fn part_1(input: &str) -> usize {
     let trees: HashSet<Point> = trees(input);
@@ -40,29 +40,12 @@ fn trees(input: &str) -> HashSet<Point> {
         .flat_map(|(y, line)| {
             line.chars().enumerate().filter_map(move |(x, ch)| {
                 (ch == '#').then_some(Point {
-                    x: x as isize,
-                    y: y as isize,
+                    x: x as i32,
+                    y: y as i32,
                 })
             })
         })
         .collect()
-}
-
-#[derive(Clone, Copy, Eq, Hash, Ord, PartialEq, PartialOrd)]
-struct Point {
-    x: isize,
-    y: isize,
-}
-
-impl Sub for Point {
-    type Output = Point;
-
-    fn sub(self, rhs: Self) -> Self::Output {
-        Point {
-            x: self.x - rhs.x,
-            y: self.y - rhs.y,
-        }
-    }
 }
 
 fn valid_corners(trees: &HashSet<Point>, a: &Point, b: &Point) -> Option<[Point; 4]> {
