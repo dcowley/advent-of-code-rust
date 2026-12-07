@@ -1,6 +1,6 @@
-use std::ops::{Add, Mul, Sub};
+use std::ops::{Add, Div, Mul, Sub};
 
-#[derive(Clone, Copy, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(Clone, Copy, Eq, Hash, Ord, PartialEq, PartialOrd, Debug)]
 pub struct Point {
     pub x: i32,
     pub y: i32,
@@ -35,6 +35,17 @@ impl Mul<i32> for Point {
         Point {
             x: self.x * scalar,
             y: self.y * scalar,
+        }
+    }
+}
+
+impl Div<i32> for Point {
+    type Output = Point;
+
+    fn div(self, scalar: i32) -> Point {
+        Point {
+            x: self.x / scalar,
+            y: self.y / scalar,
         }
     }
 }
